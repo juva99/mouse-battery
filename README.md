@@ -1,2 +1,96 @@
-# mouse-battery
-A wireless mouse battery status tray
+# Mouse Battery Tray Application
+
+An elegant system tray application that shows your mouse battery percentage, making it easy to monitor when you need to recharge or replace batteries.
+
+## Features
+
+- Battery percentage displayed directly in the system tray
+- Color-coded icon based on battery level:
+  - Green: ≥ 50%
+  - Yellow: 20-49%
+  - Red: < 20%
+- Support for multiple mouse models through a pluggable architecture
+- Regular automatic updates
+- Menu for selecting different mouse models
+- Visual error indication when a mouse cannot be detected
+
+## Requirements
+
+- Python 3.10+
+- Windows system tray support
+- UV package manager (`pip install uv`)
+
+## Installation
+
+1. Clone the repository:
+```
+git clone https://github.com/yourusername/mouse-battery.git
+cd mouse-battery
+```
+
+2. Set up a virtual environment and install dependencies with UV:
+```
+uv sync
+```
+
+## Usage
+
+Simply run the application:
+
+```
+uv run main.py
+```
+
+The battery percentage will be shown in your system tray. Right-click to access the menu where you can:
+
+- Select a different mouse model
+- Exit the application
+
+## Adding New Mouse Models
+
+To add support for a new mouse model:
+
+1. Create a new file in the `mouse` directory (e.g., `my_new_mouse.py`)
+2. Create a class that inherits from `MouseAbstract`
+3. Implement the `get_battery()` method that returns battery percentage (0-100) or a negative number on error
+4. Add your class to the `models` list in `mouse/__init__.py`
+
+Example:
+
+```python
+# mouse/my_new_mouse.py
+from mouse.mouse import MouseAbstract
+
+class MyNewMouse(MouseAbstract):
+    def get_battery(self) -> float | int:
+        # Logic to get battery percentage
+        return 75
+        
+    def __str__(self):
+        return "My New Mouse Model"
+```
+
+Then add to `mouse/__init__.py`:
+```python
+from mouse.my_new_mouse import MyNewMouse
+# ...
+models = [NoMouse, M700Ultra, MyNewMouse]
+```
+
+## Architecture
+
+- `main.py`: Entry point that launches the application
+- `tray.py`: Contains the `BatteryTray` class that handles the system tray integration
+- `mouse/`: Module for mouse models:
+  - `mouse.py`: Contains the abstract base class
+  - `__init__.py`: Exports the available mouse models
+  - Additional files for specific mouse models
+
+## Testing
+
+Run the tests using UV:
+
+```
+uv pip install pytest
+python -m pytest
+```

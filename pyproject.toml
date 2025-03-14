@@ -1,0 +1,22 @@
+[project]
+name = "mouse-battery"
+version = "0.1.0"
+authors = [
+  {name = "juva"},
+]
+description = "Mouse battery level in system tray"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "hidapi>=0.14.0.post4",
+    "pystray>=0.19.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.5",
+]
+
