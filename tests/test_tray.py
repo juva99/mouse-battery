@@ -1,0 +1,118 @@
+import unittest
+from unittest.mock import MagicMock, patch
+import sys
+import os
+from pathlib import Path
+
+# Add parent directory to path in a more robust way
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from tray import BatteryTray
+from mouse.mouse import MouseAbstract
+
+
+class MockMouse(MouseAbstract):
+    """Mock mouse for testing"""
+
+    def __init__(self, battery_level=100):
+        self.battery_level = battery_level
+
+    def get_battery(self) -> float | int:
+        return self.battery_level
+
+    def __str__(self):
+        return "Mock Mouse"
+
+
+class TestBatteryTray(unittest.TestCase):
+    def setUp(self):
+        # Create mocks
+        self.mock_models = [
+            lambda: MockMouse(100),
+            lambda: MockMouse(50),
+            lambda: MockMouse(-1),
+        ]
+        # Mock pystray.Icon to avoid GUI interactions
+        self.mock_icon = MagicMock()
+        with patch("pystray.Icon", return_value=self.mock_icon):
+            with patch("PIL.Image.open"):  # Mock image loading
+                self.tray = BatteryTray(self.mock_models, update_interval=1)
+
+    def test_initialization(self):
+        """Test that the tray initializes correctly"""
+        self.assertEqual(len(self.tray.models), 3)
+        self.assertEqual(self.tray.current_model_index, 0)
+        self.assertEqual(self.tray.update_interval, 1)
+
+    def test_set_model(self):
+        """Test that changing the model works correctly"""
+        # Mock needed methods
+        self.tray.icon = MagicMock()
+        self.tray.update_icon = MagicMock()
+
+        # Set model to index 1
+        self.tray.set_model(1)
+
+        # Check if correctly updated
+        self.assertEqual(self.tray.current_model_index, 1)
+        self.tray.icon.update_menu.assert_called_once()
+        self.tray.update_icon.assert_called_once()
+
+    def test_update_icon(self):
+        """Test icon update with different battery levels"""
+        # Mock needed objects
+        self.tray.icon = MagicMock()
+
+        # Normal battery
+        self.tray.current_model_index = 0  # 100% battery
+        self.tray.update_icon()
+        self.tray.icon.icon = self.tray.create_icon(100)
+        self.assertEqual(self.tray.icon.title, "Battery: 100%")
+
+        # Low battery
+        self.tray.current_model_index = 1  # 50% battery
+        self.tray.update_icon()
+        self.tray.icon.icon = self.tray.create_icon(50)
+        self.assertEqual(self.tray.icon.title, "Battery: 50%")
+
+        # Error battery
+        self.tray.current_model_index = 2  # Error (-1)
+        self.tray.update_icon()
+        self.assertEqual(self.tray.icon.title, "No mouse found!")
+
+    @patch("PIL.Image.new")
+    @patch("PIL.ImageDraw.Draw")
+    @patch("PIL.ImageFont.truetype")
+    def test_create_icon(self, mock_truetype, mock_draw, mock_image_new):
+        """Test icon creation with different battery levels"""
+        # Mock image setup
+        mock_image = MagicMock()
+        mock_image_new.return_value = mock_image
+        mock_draw_obj = MagicMock()
+        mock_draw.return_value = mock_draw_obj
+
+        # Mock the font
+        mock_font = MagicMock()
+        mock_truetype.return_value = mock_font
+
+        # Mock the textbbox method to return a proper tuple (left, upper, right, lower)
+        mock_draw_obj.textbbox.return_value = (0, 0, 20, 20)
+
+        with patch("PIL.Image.open") as mock_open:
+            # Test error icon
+            self.tray.create_icon(-1)
+            mock_open.assert_called_once()
+
+        # Test different colors
+        self.tray.create_icon(100)  # Green
+        mock_image_new.assert_called_with("RGBA", (64, 64), "green")
+
+        self.tray.create_icon(30)  # Yellow
+        mock_image_new.assert_called_with("RGBA", (64, 64), "yellow")
+
+        self.tray.create_icon(10)  # Red
+        mock_image_new.assert_called_with("RGBA", (64, 64), "red")
+
+
+if __name__ == "__main__":
+    unittest.main()
