@@ -147,7 +147,11 @@ class BatteryTray:
         """
         self.icon.visible = True
         while not self.stopped.is_set():
-            self.update_icon()
+            try:
+                self.update_icon()
+            except Exception as e:
+                print(f"Error updating icon: {e}")
+                self.icon.icon = self.create_icon(-1)
             self.stopped.wait(timeout=self.update_interval)  # Sleep for 10 seconds
 
     def update_icon(self) -> None:
