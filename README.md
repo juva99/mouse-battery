@@ -23,12 +23,14 @@ An elegant system tray application that shows your mouse battery percentage, mak
 ## Installation
 
 1. Clone the repository:
+
 ```
 git clone https://github.com/yourusername/mouse-battery.git
 cd mouse-battery
 ```
 
 2. Set up a virtual environment and install dependencies with UV:
+
 ```
 uv sync
 ```
@@ -65,12 +67,13 @@ class MyNewMouse(MouseAbstract):
     def get_battery(self) -> float | int:
         # Logic to get battery percentage
         return 75
-        
+
     def __str__(self):
         return "My New Mouse Model"
 ```
 
 Then add to `mouse/__init__.py`:
+
 ```python
 from mouse.my_new_mouse import MyNewMouse
 # ...
@@ -93,4 +96,12 @@ Run the tests using UV:
 ```
 uv pip install pytest
 python -m pytest
+```
+
+## Building exe
+
+In order to build the exe file run the following command:
+
+```
+uv run pyinstaller --onefile --noconsole --add-data images:images main.py
 ```
