@@ -57,6 +57,12 @@ To add support for a new mouse model:
 3. Implement the `get_battery()` method that returns battery percentage (0-100) or a negative number on error
 4. Add your class to the `models` list in `mouse/__init__.py`
 
+In order to find the mouse communication commands you can use the following tool:
+
+https://freeusbanalyzer.com/
+
+To sniff the usb communication between the driver and the mouse.
+
 Example:
 
 ```python
