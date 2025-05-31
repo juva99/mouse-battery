@@ -7,7 +7,7 @@ class IPIFloat(MouseAbstract):
     def __init__(self):
         self.vid = 0x372E
         self.pid = 0x1014
-        self.usage_page = 0xFF00  # Match descriptor
+        self.usage_page = 0xFF00
         self.interface_number = 2
         self.report_id = 0x03
         self.response_size = 64
