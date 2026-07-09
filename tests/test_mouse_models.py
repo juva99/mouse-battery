@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from mouse import models, MouseAbstract
 from mouse.no_mouse import NoMouse
 from mouse.m700_ultra import M700Ultra
+from mouse.mchose_k7_v2 import MchoseK7V2
 
 
 class TestMouseModels(unittest.TestCase):
@@ -17,6 +18,7 @@ class TestMouseModels(unittest.TestCase):
         self.assertGreaterEqual(len(models), 2)
         self.assertEqual(models[0], NoMouse)
         self.assertEqual(models[1], M700Ultra)
+        self.assertIn(MchoseK7V2, models)
 
         # Check that all models inherit from MouseAbstract
         for model in models:
@@ -100,6 +102,69 @@ class TestMouseModels(unittest.TestCase):
         # Should propagate the exception
         with self.assertRaises(Exception):
             battery = mouse.get_battery()
+
+    @patch("hid.enumerate")
+    @patch("hid.device")
+    def test_mchose_k7_v2_success(self, mock_device, mock_enumerate):
+        """Test MchoseK7V2 with successful HID communication"""
+        mock_enumerate.return_value = [
+            {
+                "vendor_id": 0x3837,
+                "product_id": 0x1014,
+                "usage_page": 0xFF01,
+                "interface_number": 2,
+                "path": b"test_path",
+            }
+        ]
+
+        mock_hid_device = MagicMock()
+        mock_device.return_value = mock_hid_device
+        mock_response = [
+            0x4D,
+            0x01,
+            0x01,
+            0x10,
+            0x00,
+            0x09,
+            0x00,
+            0x00,
+            0x37,
+            0x38,
+            0x26,
+            0x40,
+            0x04,
+            0x00,
+            0x00,
+            0x00,
+            0x00,
+            0x10,
+            0x02,
+            0x00,
+            0x5E,
+            0x00,
+        ] + [0x00] * 42
+        mock_hid_device.read.return_value = mock_response
+
+        mouse = MchoseK7V2()
+        battery = mouse.get_battery()
+
+        self.assertEqual(battery, 94)
+        mock_hid_device.open_path.assert_called_with(b"test_path")
+        mock_hid_device.write.assert_called_once_with(mouse._build_device_info_request())
+        mock_hid_device.read.assert_called_once_with(64, timeout_ms=2000)
+        mock_hid_device.close.assert_called_once()
+
+    @patch("hid.enumerate")
+    def test_mchose_k7_v2_no_device_found(self, mock_enumerate):
+        """Test MchoseK7V2 when no device is found"""
+        mock_enumerate.return_value = []
+
+        mouse = MchoseK7V2()
+
+        with self.assertRaises(Exception) as context:
+            mouse.get_battery()
+
+        self.assertEqual(str(context.exception), "Mouse not found")
 
 
 if __name__ == "__main__":
