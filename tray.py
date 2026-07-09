@@ -1,6 +1,6 @@
 import pystray
 import threading
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from pathlib import Path as pt
 from mouse import MouseAbstract
 
@@ -125,43 +125,95 @@ class BatteryTray:
 
     def create_icon(self, number: float | int) -> Image.Image:
         """
-        Create an icon showing the battery percentage, with color coding.
+        Create an icon showing a white battery with bars representing the charge level.
 
         Args:
             number: The battery percentage to display
 
         Returns:
-            Image: The generated icon image
+            Image: The generated battery icon image
 
         Notes:
-            - Red color used for battery < 20%
-            - Yellow color used for battery < 50%
-            - Green color used for battery >= 50%
+            - White battery outline with colored bars inside
+            - Red bars for battery < 20%
+            - Yellow bars for battery < 50%
+            - Green bars for battery >= 50%
             - Returns error icon for negative values
         """
         if number < 0:
             return Image.open(self.image_dir / "error.png")
-        width, height = 64, 64
-        color = "green"
-        if number < 20:
-            color = "red"
-        elif number < 50:
-            color = "yellow"
 
-        image = Image.new("RGBA", (width, height), color)
+        width, height = 64, 64
+        image = Image.new(
+            "RGBA", (width, height), (0, 0, 0, 0)
+        )  # Transparent background
         draw = ImageDraw.Draw(image)
 
-        try:
-            font = ImageFont.truetype("arial.ttf", 45)
-        except IOError:
-            font = ImageFont.load_default()
+        # Battery dimensions (made bigger)
+        battery_width = 52
+        battery_height = 36
+        battery_x = (width - battery_width) // 2
+        battery_y = (height - battery_height) // 2
 
-        text = str(number)
-        text_width, text_height = draw.textbbox((0, 0), text, font=font)[2:]
-        text_x = (width - text_width) // 2
-        text_y = (height - text_height) // 2
+        # Battery tip (positive terminal)
+        tip_width = 5
+        tip_height = 14
+        tip_x = battery_x + battery_width
+        tip_y = battery_y + (battery_height - tip_height) // 2
 
-        draw.text((text_x, text_y), text, fill="black", font=font)
+        # Draw white battery outline
+        outline_width = 2
+        # Main battery body
+        draw.rectangle(
+            [
+                battery_x - outline_width,
+                battery_y - outline_width,
+                battery_x + battery_width + outline_width,
+                battery_y + battery_height + outline_width,
+            ],
+            fill="white",
+        )
+
+        # Battery tip
+        draw.rectangle(
+            [tip_x, tip_y, tip_x + tip_width, tip_y + tip_height], fill="white"
+        )
+
+        # Draw black inner area
+        inner_margin = 3
+        draw.rectangle(
+            [
+                battery_x + inner_margin,
+                battery_y + inner_margin,
+                battery_x + battery_width - inner_margin,
+                battery_y + battery_height - inner_margin,
+            ],
+            fill="black",
+        )
+
+        # Determine bar color based on battery level
+        if number < 20:
+            bar_color = "red"
+        elif number < 50:
+            bar_color = "yellow"
+        else:
+            bar_color = "green"
+
+        draw.rectangle(
+            [
+                battery_x + inner_margin,
+                battery_y + inner_margin,
+                (
+                    (battery_x + battery_width - inner_margin)
+                    - (battery_x + inner_margin)
+                )
+                * number
+                / 100
+                + (battery_x + inner_margin),
+                battery_y + battery_height - inner_margin,
+            ],
+            fill=bar_color,
+        )
         return image
 
     def update_loop(self, icon) -> None:
