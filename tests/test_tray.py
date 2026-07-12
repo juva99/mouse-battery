@@ -32,6 +32,13 @@ class TestBatteryTray(unittest.TestCase):
             lambda: MockMouse(50),
             lambda: MockMouse(-1),
         ]
+        self.load_mouse_patcher = patch("tray.load_last_selected_mouse", return_value=0)
+        self.save_mouse_patcher = patch("tray.save_last_selected_mouse")
+        self.mock_load_last_selected_mouse = self.load_mouse_patcher.start()
+        self.mock_save_last_selected_mouse = self.save_mouse_patcher.start()
+        self.addCleanup(self.load_mouse_patcher.stop)
+        self.addCleanup(self.save_mouse_patcher.stop)
+
         # Mock pystray.Icon to avoid GUI interactions
         self.mock_icon = MagicMock()
         with patch("pystray.Icon", return_value=self.mock_icon):
@@ -82,21 +89,13 @@ class TestBatteryTray(unittest.TestCase):
 
     @patch("PIL.Image.new")
     @patch("PIL.ImageDraw.Draw")
-    @patch("PIL.ImageFont.truetype")
-    def test_create_icon(self, mock_truetype, mock_draw, mock_image_new):
+    def test_create_icon(self, mock_draw, mock_image_new):
         """Test icon creation with different battery levels"""
         # Mock image setup
         mock_image = MagicMock()
         mock_image_new.return_value = mock_image
         mock_draw_obj = MagicMock()
         mock_draw.return_value = mock_draw_obj
-
-        # Mock the font
-        mock_font = MagicMock()
-        mock_truetype.return_value = mock_font
-
-        # Mock the textbbox method to return a proper tuple (left, upper, right, lower)
-        mock_draw_obj.textbbox.return_value = (0, 0, 20, 20)
 
         with patch("PIL.Image.open") as mock_open:
             # Test error icon
@@ -105,13 +104,23 @@ class TestBatteryTray(unittest.TestCase):
 
         # Test different colors
         self.tray.create_icon(100)  # Green
-        mock_image_new.assert_called_with("RGBA", (64, 64), "green")
+        mock_image_new.assert_called_with("RGBA", (64, 64), (0, 0, 0, 0))
+        self.assertIn("green", self._rectangle_fill_colors(mock_draw_obj))
 
+        mock_draw_obj.rectangle.reset_mock()
         self.tray.create_icon(30)  # Yellow
-        mock_image_new.assert_called_with("RGBA", (64, 64), "yellow")
+        self.assertIn("yellow", self._rectangle_fill_colors(mock_draw_obj))
 
+        mock_draw_obj.rectangle.reset_mock()
         self.tray.create_icon(10)  # Red
-        mock_image_new.assert_called_with("RGBA", (64, 64), "red")
+        self.assertIn("red", self._rectangle_fill_colors(mock_draw_obj))
+
+    def _rectangle_fill_colors(self, draw_obj):
+        return [
+            call.kwargs["fill"]
+            for call in draw_obj.rectangle.call_args_list
+            if "fill" in call.kwargs
+        ]
 
 
 if __name__ == "__main__":
