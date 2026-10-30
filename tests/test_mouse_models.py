@@ -7,9 +7,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from mouse import models, MouseAbstract
+from mouse.ipi_float import IPIFloat
 from mouse.no_mouse import NoMouse
 from mouse.m700_ultra import M700Ultra
 from mouse.mchose_k7_v2 import MchoseK7V2
+from mouse.mchose_l7_ultra import MchoseL7Ultra
 
 
 class TestMouseModels(unittest.TestCase):
@@ -19,6 +21,8 @@ class TestMouseModels(unittest.TestCase):
         self.assertEqual(models[0], NoMouse)
         self.assertEqual(models[1], M700Ultra)
         self.assertIn(MchoseK7V2, models)
+        self.assertIn(MchoseL7Ultra, models)
+        self.assertEqual(models[:4], [NoMouse, M700Ultra, IPIFloat, MchoseK7V2])
 
         # Check that all models inherit from MouseAbstract
         for model in models:
