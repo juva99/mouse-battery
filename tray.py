@@ -135,6 +135,7 @@ class BatteryTray:
 
         Notes:
             - White battery outline with colored bars inside
+            - Unfilled battery area is transparent
             - Red bars for battery < 20%
             - Yellow bars for battery < 50%
             - Green bars for battery >= 50%
@@ -179,7 +180,6 @@ class BatteryTray:
             [tip_x, tip_y, tip_x + tip_width, tip_y + tip_height], fill="white"
         )
 
-        # Draw black inner area
         inner_margin = 3
         draw.rectangle(
             [
@@ -188,7 +188,7 @@ class BatteryTray:
                 battery_x + battery_width - inner_margin,
                 battery_y + battery_height - inner_margin,
             ],
-            fill="black",
+            fill=(0, 0, 0, 0),
         )
 
         # Determine bar color based on battery level
@@ -199,21 +199,22 @@ class BatteryTray:
         else:
             bar_color = "green"
 
-        draw.rectangle(
-            [
-                battery_x + inner_margin,
-                battery_y + inner_margin,
-                (
-                    (battery_x + battery_width - inner_margin)
-                    - (battery_x + inner_margin)
-                )
-                * number
-                / 100
-                + (battery_x + inner_margin),
-                battery_y + battery_height - inner_margin,
-            ],
-            fill=bar_color,
-        )
+        if number > 0:
+            draw.rectangle(
+                [
+                    battery_x + inner_margin,
+                    battery_y + inner_margin,
+                    (
+                        (battery_x + battery_width - inner_margin)
+                        - (battery_x + inner_margin)
+                    )
+                    * number
+                    / 100
+                    + (battery_x + inner_margin),
+                    battery_y + battery_height - inner_margin,
+                ],
+                fill=bar_color,
+            )
         return image
 
     def update_loop(self, icon) -> None:

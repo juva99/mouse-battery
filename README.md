@@ -9,6 +9,7 @@ An elegant system tray application that shows your mouse battery percentage, mak
   - Green: ≥ 50%
   - Yellow: 20-49%
   - Red: < 20%
+- Transparent unfilled battery area to blend with the system tray background
 - Support for multiple mouse models through a pluggable architecture
 - Regular automatic updates
 - Menu for selecting different mouse models
@@ -47,6 +48,24 @@ The battery percentage will be shown in your system tray. Right-click to access 
 
 - Select a different mouse model
 - Exit the application
+
+## MCHOSE L7 Ultra
+
+Select **MCHOSE L7 Ultra / Ultra+** in the Model menu for either the L7 Ultra
+(`0x00B1`) or L7 Ultra+ (`0x4016`). Color and battery-capacity variants use the
+same integration. It recognizes vendor IDs `0x5253` and `0x3837`, direct USB
+connections, and shared link IDs `0x1020` / `0x1021`. USB is preferred when
+both the mouse and receiver are connected, and shared receivers are checked
+for an Ultra model before accepting their battery reading.
+
+The device IDs and battery query follow the official M HUB browser driver,
+checked against an [archived M HUB bundle](https://github.com/CodeXTF2/GamingMouseWebSoftwares/blob/1c5c4ffd41dd90aad7f3885b1d3afe53709ca8be/www.mchose.com.cn/assets/index-Dn18NbJX.js).
+Only device information is queried; mouse settings are not changed. Physical
+L7 hardware validation is still needed. Bluetooth battery reporting is not
+covered by this integration.
+
+If no battery reading is available, wake the mouse and close M HUB or other
+mouse configuration tools before trying again.
 
 ## Adding New Mouse Models
 
