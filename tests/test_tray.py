@@ -115,6 +115,32 @@ class TestBatteryTray(unittest.TestCase):
         self.tray.create_icon(10)  # Red
         self.assertIn("red", self._rectangle_fill_colors(mock_draw_obj))
 
+    def test_icon_empty_area_is_transparent(self):
+        levels = [
+            (0, None),
+            (10, (255, 0, 0, 255)),
+            (19, (255, 0, 0, 255)),
+            (20, (255, 255, 0, 255)),
+            (49, (255, 255, 0, 255)),
+            (50, (0, 128, 0, 255)),
+            (99, (0, 128, 0, 255)),
+            (100, (0, 128, 0, 255)),
+        ]
+        for level, color in levels:
+            with self.subTest(level=level):
+                icon = self.tray.create_icon(level)
+                self.assertEqual(icon.mode, "RGBA")
+                self.assertEqual(icon.getpixel((0, 0)), (0, 0, 0, 0))
+                self.assertEqual(icon.getpixel((4, 32)), (255, 255, 255, 255))
+                self.assertEqual(icon.getpixel((62, 32)), (255, 255, 255, 255))
+                fill_end = int(9 + 46 * level / 100)
+                for y in (17, 32, 47):
+                    for x in range(9, 56):
+                        expected = (
+                            color if level > 0 and x <= fill_end else (0, 0, 0, 0)
+                        )
+                        self.assertEqual(icon.getpixel((x, y)), expected)
+
     def _rectangle_fill_colors(self, draw_obj):
         return [
             call.kwargs["fill"]

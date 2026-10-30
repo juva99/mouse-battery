@@ -9,6 +9,7 @@ An elegant system tray application that shows your mouse battery percentage, mak
   - Green: ≥ 50%
   - Yellow: 20-49%
   - Red: < 20%
+- Transparent unfilled battery area to blend with the system tray background
 - Support for multiple mouse models through a pluggable architecture
 - Regular automatic updates
 - Menu for selecting different mouse models
