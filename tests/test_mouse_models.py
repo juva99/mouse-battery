@@ -10,6 +10,7 @@ from mouse import models, MouseAbstract
 from mouse.ipi_float import IPIFloat
 from mouse.no_mouse import NoMouse
 from mouse.m700_ultra import M700Ultra
+from mouse.mchose_g3_v2 import MchoseG3V2
 from mouse.mchose_k7_v2 import MchoseK7V2
 from mouse.mchose_l7_ultra import MchoseL7Ultra
 
@@ -17,12 +18,10 @@ from mouse.mchose_l7_ultra import MchoseL7Ultra
 class TestMouseModels(unittest.TestCase):
     def test_models_list(self):
         """Test that models list is properly populated"""
-        self.assertGreaterEqual(len(models), 2)
-        self.assertEqual(models[0], NoMouse)
-        self.assertEqual(models[1], M700Ultra)
-        self.assertIn(MchoseK7V2, models)
-        self.assertIn(MchoseL7Ultra, models)
-        self.assertEqual(models[:4], [NoMouse, M700Ultra, IPIFloat, MchoseK7V2])
+        self.assertEqual(
+            models[:6],
+            [NoMouse, M700Ultra, IPIFloat, MchoseK7V2, MchoseL7Ultra, MchoseG3V2],
+        )
 
         # Check that all models inherit from MouseAbstract
         for model in models:

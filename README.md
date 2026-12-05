@@ -67,6 +67,13 @@ covered by this integration.
 If no battery reading is available, wake the mouse and close M HUB or other
 mouse configuration tools before trying again.
 
+## MCHOSE G3 V2
+
+Select **MCHOSE G3 V2** in the Model menu. The app reads the battery percentage
+over USB or the 2.4 GHz receiver, preferring USB when both are connected.
+The read-only query follows the [M HUB G-series web driver](https://www.mchose.com.cn/gmouse/).
+The G3 V2 Pro and Bluetooth connections are not supported by this integration.
+
 ## Adding New Mouse Models
 
 To add support for a new mouse model:
